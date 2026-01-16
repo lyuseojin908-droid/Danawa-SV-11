@@ -1,37 +1,28 @@
-import { type User, type InsertUser } from "@shared/schema";
+import type { RadarData, CarSalesRecord } from "@shared/schema";
 import { randomUUID } from "crypto";
 
-// modify the interface with any CRUD methods
-// you might need
-
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getRadarData(month: string, nation: "domestic" | "export"): Promise<RadarData | undefined>;
+  saveRadarData(data: RadarData): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
-  private users: Map<string, User>;
+  private radarData: Map<string, RadarData>;
 
   constructor() {
-    this.users = new Map();
+    this.radarData = new Map();
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  private getKey(month: string, nation: string): string {
+    return `${month}-${nation}`;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async getRadarData(month: string, nation: "domestic" | "export"): Promise<RadarData | undefined> {
+    return this.radarData.get(this.getKey(month, nation));
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async saveRadarData(data: RadarData): Promise<void> {
+    this.radarData.set(this.getKey(data.month, data.nation), data);
   }
 }
 
